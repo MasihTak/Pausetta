@@ -10,8 +10,11 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use crate::settings::model::CategoryKey;
-use crate::window_script::{initialization_script, options_global};
+use crate::commands::AppSettingsService;
+use crate::language;
+use crate::settings::model::{CategoryKey, LanguagePreference};
+use crate::texts::texts;
+use crate::window_script::{initialization_script, language_global, options_global};
 
 const REMINDER_WINDOW_LABEL_PREFIX: &str = "reminder-";
 // Larger than the 352px toast card so its glow and shadow fit inside the transparent window.
@@ -178,14 +181,16 @@ fn build_window(
     } else {
         "bottom"
     };
+    let preference = app.state::<AppSettingsService>().get().language;
     let initialization_script = initialization_script(&[
         ("__PAUSETTA_REMINDER_CATEGORY__", json!(category.as_str())),
         ("__PAUSETTA_REMINDER_ANCHOR__", json!(anchor)),
         options_global(),
+        language_global(preference),
     ]);
 
     let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
-        .title("Pausetta reminder")
+        .title(texts(preference, language::system()).reminder_window_title)
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
         .decorations(false)
         .transparent(true)
@@ -202,6 +207,17 @@ fn build_window(
     }
 
     builder.build()?;
+    Ok(())
+}
+
+/// Retitles the toasts on screen. Their contents follow through `settings-changed`.
+pub fn set_language(app: &AppHandle, preference: LanguagePreference) -> tauri::Result<()> {
+    let title = texts(preference, language::system()).reminder_window_title;
+    for (label, window) in app.webview_windows() {
+        if label.starts_with(REMINDER_WINDOW_LABEL_PREFIX) {
+            window.set_title(&title)?;
+        }
+    }
     Ok(())
 }
 

@@ -1,10 +1,12 @@
 mod autostart;
 mod commands;
+mod language;
 mod reminder_window;
 mod scheduler;
 mod settings;
 mod settings_window;
 mod sound;
+mod texts;
 mod tray;
 mod window_script;
 
@@ -17,6 +19,7 @@ use commands::AppSettingsService;
 use reminder_window::ToastStack;
 use scheduler::idle::SystemIdleDetector;
 use scheduler::service::SchedulerService;
+use settings::model::LanguagePreference;
 use settings::repository::SqliteSettingsRepository;
 use settings::service::SettingsService;
 
@@ -54,10 +57,13 @@ pub fn run() {
                     .app_log_dir()
                     .map(|dir| dir.display().to_string())
                     .unwrap_or_default();
+                // The system's language: the saved choice may not have loaded.
+                let message = texts::texts(LanguagePreference::System, language::system())
+                    .startup_error
+                    .replace("{logDir}", &log_dir)
+                    .replace("{error}", &error.to_string());
                 app.dialog()
-                    .message(format!(
-                        "Pausetta could not start: {error}\n\nDetails are in {log_dir}"
-                    ))
+                    .message(message)
                     .title("Pausetta")
                     .kind(MessageDialogKind::Error)
                     .show(move |_| handle.exit(1));
@@ -103,7 +109,7 @@ fn initialize(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let settings = app
         .state::<AppSettingsService>()
         .sync_login_item(&SystemLoginItem(handle))?;
-    tray::create(handle)?;
+    tray::create(handle, settings.language)?;
     scheduler::spawn(handle);
 
     // The app otherwise boots to the tray with nothing on screen. On a first run

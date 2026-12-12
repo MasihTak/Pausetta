@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import AppMark from "../components/AppMark.vue";
+import { t } from "../i18n.js";
 
 const REPO_URL = "https://github.com/MasihTak/Pausetta";
 
@@ -38,7 +39,7 @@ function openRepo() {
       Pausetta
     </h1>
     <p class="about__purpose">
-      Gentle reminders to look after your eyes, posture, movement, and hydration while you work.
+      {{ t("about.purpose") }}
     </p>
 
     <div class="settings-card about__facts">
@@ -46,15 +47,15 @@ function openRepo() {
         v-if="version"
         class="about__fact"
       >
-        <span class="about__fact-label">Version</span>
+        <span class="about__fact-label">{{ t("about.version") }}</span>
         <span class="about__fact-value">{{ version }}</span>
       </div>
       <div class="about__fact">
-        <span class="about__fact-label">License</span>
+        <span class="about__fact-label">{{ t("about.license") }}</span>
         <span class="about__fact-value">GPL-3.0</span>
       </div>
       <div class="about__fact">
-        <span class="about__fact-label">Source</span>
+        <span class="about__fact-label">{{ t("about.source") }}</span>
         <!-- href keeps link semantics; the webview itself must not navigate, so Rust opens it. -->
         <a
           class="about__fact-value about__fact-link"
@@ -65,10 +66,10 @@ function openRepo() {
     </div>
 
     <p class="about__note">
-      No account, no telemetry, no network. Everything stays on your machine.
+      {{ t("about.privacy") }}
     </p>
     <p class="about__note">
-      Intervals are sensible defaults based on available research, not medical advice.
+      {{ t("about.medical") }}
     </p>
   </div>
 </template>

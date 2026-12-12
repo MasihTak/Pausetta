@@ -7,7 +7,7 @@ use rusqlite::{params, Connection};
 use super::error::SettingsError;
 use super::model::{
     format_time_of_day, parse_time_of_day, Categories, CategoryKey, CategorySettings, IdlePause,
-    PauseKind, PauseState, QuietHours, Settings,
+    LanguagePreference, PauseKind, PauseState, QuietHours, Settings,
 };
 
 pub trait SettingsRepository: Send + Sync {
@@ -40,8 +40,10 @@ const SCHEMA: &str = "
 /// silently swallowed. Databases from before this tracking existed are already at
 /// user_version 0 but may already have migration 0's column, so that one migration alone
 /// is skipped when the column exists; every other error still propagates.
-const MIGRATIONS: [&str; 1] =
-    ["ALTER TABLE app_settings ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 0"];
+const MIGRATIONS: [&str; 2] = [
+    "ALTER TABLE app_settings ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE app_settings ADD COLUMN language TEXT NOT NULL DEFAULT 'system'",
+];
 
 pub struct SqliteSettingsRepository {
     connection: Mutex<Connection>,
@@ -94,7 +96,7 @@ impl SettingsRepository for SqliteSettingsRepository {
         let mut settings = connection.query_row(
             "SELECT quiet_enabled, quiet_start, quiet_end, idle_pause_enabled, idle_minutes,
                     launch_on_login, sound_enabled, pause_kind, paused_until,
-                    onboarding_completed
+                    onboarding_completed, language
              FROM app_settings WHERE id = 1",
             [],
             |row| {
@@ -113,6 +115,7 @@ impl SettingsRepository for SqliteSettingsRepository {
                     sound_enabled: row.get(6)?,
                     pause: read_pause(row.get(7)?, row.get(8)?),
                     onboarding_completed: row.get(9)?,
+                    language: read_language(row.get(10)?),
                 })
             },
         )?;
@@ -145,8 +148,8 @@ impl SettingsRepository for SqliteSettingsRepository {
             "INSERT OR REPLACE INTO app_settings
                 (id, quiet_enabled, quiet_start, quiet_end, idle_pause_enabled, idle_minutes,
                  launch_on_login, sound_enabled, pause_kind, paused_until,
-                 onboarding_completed)
-             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                 onboarding_completed, language)
+             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             params![
                 settings.quiet_hours.enabled,
                 format_time_of_day(&settings.quiet_hours.start),
@@ -161,6 +164,7 @@ impl SettingsRepository for SqliteSettingsRepository {
                     .as_ref()
                     .map(|pause| pause.until.to_rfc3339()),
                 settings.onboarding_completed,
+                settings.language.as_str(),
             ],
         )?;
 
@@ -183,6 +187,13 @@ fn read_time(text: String, fallback: NaiveTime) -> NaiveTime {
     parse_time_of_day(&text).unwrap_or_else(|error| {
         log::warn!("ignoring unreadable quiet hours time '{text}': {error}");
         fallback
+    })
+}
+
+fn read_language(key: String) -> LanguagePreference {
+    LanguagePreference::from_key(&key).unwrap_or_else(|| {
+        log::warn!("ignoring unreadable language '{key}'");
+        LanguagePreference::default()
     })
 }
 
@@ -282,5 +293,53 @@ mod tests {
         repository.save(&settings).unwrap();
 
         assert_eq!(repository.load().unwrap(), settings);
+    }
+
+    #[test]
+    fn every_language_round_trips_through_the_database() {
+        let repository = SqliteSettingsRepository::open_in_memory().unwrap();
+        for language in LanguagePreference::ALL {
+            let settings = Settings {
+                language,
+                ..Settings::default()
+            };
+            repository.save(&settings).unwrap();
+
+            assert_eq!(repository.load().unwrap(), settings);
+        }
+    }
+
+    #[test]
+    fn a_0_2_1_database_keeps_its_settings_and_follows_the_system() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(SCHEMA).unwrap();
+        connection
+            .execute_batch(
+                "ALTER TABLE app_settings ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 0;
+                 INSERT INTO app_settings VALUES (1, 0, '21:30', '07:00', 0, 15, 1, 1, NULL, NULL, 1);
+                 PRAGMA user_version = 1;",
+            )
+            .unwrap();
+
+        let settings = SqliteSettingsRepository::initialize(connection)
+            .unwrap()
+            .load()
+            .unwrap();
+
+        assert_eq!(settings.language, LanguagePreference::System);
+        assert_eq!(settings.quiet_hours.start, time_of_day(21, 30));
+        assert_eq!(settings.idle_pause.minutes, 15);
+        assert!(settings.onboarding_completed);
+    }
+
+    #[test]
+    fn an_unreadable_stored_language_falls_back_to_the_system() {
+        let repository = SqliteSettingsRepository::open_in_memory().unwrap();
+        repository
+            .lock()
+            .execute("UPDATE app_settings SET language = 'klingon'", [])
+            .unwrap();
+
+        assert_eq!(repository.load().unwrap(), Settings::default());
     }
 }

@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import OnboardingScene from "../components/OnboardingScene.vue";
 import { ONBOARDING_SLIDES } from "../constants/onboarding.js";
+import { t } from "../i18n.js";
 
 const emit = defineEmits(["finish"]);
 
@@ -30,14 +31,14 @@ function goBack() {
     :style="{ '--slide': slideColor(ONBOARDING_SLIDES[stepIndex]) }"
   >
     <header class="onboarding__header">
-      <span class="onboarding__step">{{ stepIndex + 1 }} of {{ ONBOARDING_SLIDES.length }}</span>
+      <span class="onboarding__step">{{ t("onboarding.step", { step: stepIndex + 1, total: ONBOARDING_SLIDES.length }) }}</span>
       <button
         v-if="!isLastStep"
         type="button"
         class="onboarding__skip"
         @click="emit('finish')"
       >
-        Skip
+        {{ t("onboarding.skip") }}
       </button>
     </header>
 
@@ -85,7 +86,7 @@ function goBack() {
         type="button"
         class="dots__dot"
         :class="{ 'is-active': index === stepIndex }"
-        :aria-label="`Go to ${slide.title}`"
+        :aria-label="t('onboarding.goTo', { title: slide.title })"
         :aria-current="index === stepIndex"
         @click="stepIndex = index"
       />
@@ -98,7 +99,7 @@ function goBack() {
         class="onboarding__back"
         @click="goBack"
       >
-        Back
+        {{ t("onboarding.back") }}
       </button>
       <span v-else />
       <button
@@ -106,7 +107,7 @@ function goBack() {
         class="onboarding__next"
         @click="goNext"
       >
-        {{ isLastStep ? "Get started" : "Next" }}
+        {{ isLastStep ? t("onboarding.getStarted") : t("onboarding.next") }}
       </button>
     </footer>
   </div>

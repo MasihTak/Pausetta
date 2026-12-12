@@ -7,6 +7,8 @@ window.__PAUSETTA_OPTIONS__ = {
   snoozeMinutes: 10,
 };
 
+window.__PAUSETTA_LANGUAGE__ = { system: "en", preference: "system" };
+
 // One mock per Tauri module the frontend imports. Tests import these same fns to
 // stub responses and assert calls — there is no Tauri runtime under jsdom.
 export const invoke = vi.fn();

@@ -8,6 +8,10 @@ import {
   SNOOZE_MINUTES,
 } from "../src/constants/categories.js";
 import { ONBOARDING_SLIDES } from "../src/constants/onboarding.js";
+import { useFreshApp } from "./helpers.js";
+
+// The labels read the chosen language from the settings store.
+useFreshApp();
 
 describe("categories", () => {
   it("covers the four reminder categories Rust knows about", () => {

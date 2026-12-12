@@ -56,12 +56,30 @@ export default [
   },
 
   {
+    // Text shown to users comes from src/locales/, so it exists in every language. This
+    // catches plain template text; tests/language.spec.js also covers scripts.
+    files: ["**/*.vue"],
+    rules: {
+      "vue/no-bare-strings-in-template": [
+        "error",
+        {
+          allowlist: ["Pausetta", "MasihTak", "GitHub", "GPL-3.0"],
+          attributes: {
+            "/.+/": ["title", "aria-label", "label", "description", "placeholder", "alt"],
+          },
+        },
+      ],
+    },
+  },
+
+  {
     // Tests run in jsdom, so they reach for browser globals the app itself never needs,
     // and assert on console output the app deliberately writes.
     files: ["tests/**/*.js"],
     languageOptions: {
       globals: {
         KeyboardEvent: "readonly",
+        NodeFilter: "readonly",
       },
     },
     rules: {
