@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import UiIcon from "./UiIcon.vue";
+import { t } from "../i18n.js";
 import { useSettingsStore } from "../stores/settings.js";
 
 const store = useSettingsStore();
@@ -31,14 +32,16 @@ function formatTimeLeft(milliseconds) {
   const totalMinutes = Math.ceil(milliseconds / 60_000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (hours === 0) return `${minutes} min`;
-  return minutes === 0 ? `${hours} hr` : `${hours} hr ${minutes} min`;
+  if (hours === 0) return t("duration.minutes", { minutes });
+  if (minutes === 0) return t("duration.hours", { hours });
+  return t("duration.hoursAndMinutes", { hours, minutes });
 }
 
 const buttonLabel = computed(() => {
-  if (!activePause.value) return "Pause";
-  if (activePause.value.kind === "today") return "Paused for today";
-  return `Paused · ${formatTimeLeft(activePause.value.millisecondsLeft)} left`;
+  if (!activePause.value) return t("pause.button");
+  if (activePause.value.kind === "today") return t("pause.pausedToday");
+  const time = formatTimeLeft(activePause.value.millisecondsLeft);
+  return t("pause.pausedTimeLeft", { time });
 });
 
 async function openMenu() {
@@ -114,14 +117,14 @@ onUnmounted(() => {
           class="pause__item"
           @click="choose(() => store.pause('oneHour'))"
         >
-          Pause for 1 hour
+          {{ t("pause.oneHour") }}
         </button>
         <button
           type="button"
           class="pause__item"
           @click="choose(() => store.pause('today'))"
         >
-          Pause for today
+          {{ t("pause.today") }}
         </button>
         <button
           v-if="isPaused"
@@ -129,7 +132,7 @@ onUnmounted(() => {
           class="pause__item is-resume"
           @click="choose(store.resume)"
         >
-          Resume
+          {{ t("pause.resume") }}
         </button>
       </div>
     </template>

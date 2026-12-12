@@ -3,6 +3,7 @@ import CategoryIcon from "./CategoryIcon.vue";
 import SelectField from "./SelectField.vue";
 import ToggleSwitch from "./ToggleSwitch.vue";
 import { INTERVAL_OPTIONS } from "../constants/categories.js";
+import { t } from "../i18n.js";
 import { useSettingModel } from "../stores/settings.js";
 
 const props = defineProps({
@@ -41,7 +42,7 @@ const intervalMinutes = useSettingModel(`categories.${categoryKey}.intervalMinut
       <SelectField
         v-model="intervalMinutes"
         :options="INTERVAL_OPTIONS"
-        :label="`${category.label} interval`"
+        :label="t('settings.intervalLabel', { category: category.label })"
         :disabled="!isEnabled"
       />
     </div>

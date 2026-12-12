@@ -1,7 +1,15 @@
 <script setup>
+import { computed } from "vue";
+import { t } from "../i18n.js";
 import { useSettingsStore } from "../stores/settings.js";
 
 const store = useSettingsStore();
+
+// Rust's rejections carry a kind to translate; Tauri's own are plain strings.
+const reason = computed(() => {
+  const error = store.saveError;
+  return error.kind ? t(`saveError.${error.kind}`, { detail: error.detail }) : String(error);
+});
 </script>
 
 <template>
@@ -10,13 +18,13 @@ const store = useSettingsStore();
     class="save-error"
     role="alert"
   >
-    <span>Couldn't save your change: {{ store.saveError }}</span>
+    <span>{{ t("saveError.message", { error: reason }) }}</span>
     <button
       type="button"
       class="save-error__dismiss"
       @click="store.dismissSaveError"
     >
-      Dismiss
+      {{ t("saveError.dismiss") }}
     </button>
   </div>
 </template>

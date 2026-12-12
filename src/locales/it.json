@@ -1,0 +1,144 @@
+{
+  "native": {
+    "settings": "Impostazioni",
+    "about": "Informazioni",
+    "pause": "Pausa",
+    "pauseOneHour": "Pausa per 1 ora",
+    "pauseToday": "Pausa per oggi",
+    "resume": "Riprendi",
+    "quit": "Esci",
+    "reminderWindowTitle": "Promemoria di Pausetta",
+    "startupError": "Impossibile avviare Pausetta: {error}\n\nI dettagli sono in {logDir}"
+  },
+  "app": {
+    "about": "Informazioni",
+    "back": "Indietro",
+    "loadError": "Impossibile caricare le impostazioni: {error}",
+    "builtBy": "Creato da"
+  },
+  "duration": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} h",
+    "hoursAndMinutes": "{hours} h {minutes} min"
+  },
+  "pause": {
+    "button": "Pausa",
+    "pausedToday": "In pausa per oggi",
+    "pausedTimeLeft": "In pausa · ancora {time}",
+    "oneHour": "Pausa per 1 ora",
+    "today": "Pausa per oggi",
+    "resume": "Riprendi"
+  },
+  "saveError": {
+    "message": "Impossibile salvare la modifica: {error}",
+    "dismiss": "Chiudi",
+    "invalidInterval": "questo intervallo non è disponibile",
+    "invalidIdleTime": "questo tempo di inattività non è disponibile",
+    "invalidQuietHours": "le ore di silenzio devono iniziare e finire all'ora intera o alla mezz'ora",
+    "database": "errore del database delle impostazioni: {detail}",
+    "loginItem": "impossibile aggiornare l'avvio automatico: {detail}"
+  },
+  "settings": {
+    "reminders": "Promemoria",
+    "general": "Generali",
+    "intervalLabel": "Intervallo: {category}",
+    "language": {
+      "title": "Lingua",
+      "description": "Per l'app e il suo menu nell'area di notifica.",
+      "system": "Sistema"
+    },
+    "quietHours": {
+      "title": "Ore di silenzio",
+      "description": "Sospende i promemoria durante queste ore.",
+      "from": "Dalle",
+      "to": "alle",
+      "startLabel": "Inizio delle ore di silenzio",
+      "endLabel": "Fine delle ore di silenzio"
+    },
+    "idlePause": {
+      "title": "Pausa per inattività",
+      "description": "Sospende i promemoria quando ti allontani, dopo",
+      "minutesLabel": "Tempo di inattività prima della pausa"
+    },
+    "launchOnLogin": {
+      "title": "Avvia all'accesso",
+      "description": "Si avvia automaticamente quando accedi."
+    },
+    "sound": {
+      "title": "Suono di notifica",
+      "description": "Riproduce un suono quando compare un promemoria."
+    }
+  },
+  "categories": {
+    "eye": {
+      "label": "Cura degli occhi",
+      "description": "Regola 20-20-20: guarda a 6 metri per 20 secondi.",
+      "body": "Guarda a 6 metri di distanza per 20 secondi.",
+      "cue": "Intanto batti le palpebre piano e rilassa gli occhi",
+      "action": "Fatto"
+    },
+    "posture": {
+      "label": "Controllo della postura",
+      "description": "Un piccolo invito a notare come stai e cambiare posizione.",
+      "body": "Nota la tua posizione e cambiala.",
+      "cue": "Orecchie sopra le spalle rilassate, schermo appena sotto gli occhi",
+      "action": "Postura sistemata"
+    },
+    "movement": {
+      "label": "Pausa movimento",
+      "description": "Alzati e muoviti per un paio di minuti.",
+      "body": "Alzati e muoviti per un paio di minuti.",
+      "cue": "90 secondi in piedi: cammina, ruota le spalle, allungati",
+      "action": "Sono in piedi"
+    },
+    "hydration": {
+      "label": "Idratazione",
+      "description": "Un promemoria per bere un po' d'acqua.",
+      "body": "È ora di bere un po' d'acqua.",
+      "cue": "Un bicchiere, circa 250 ml",
+      "action": "Fatto"
+    }
+  },
+  "toast": {
+    "every": "Ogni {minutes} min",
+    "close": "Chiudi il promemoria",
+    "snooze": "Posticipa {minutes} min",
+    "seconds": "{seconds}s"
+  },
+  "onboarding": {
+    "step": "{step} di {total}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "getStarted": "Inizia",
+    "goTo": "Vai a {title}",
+    "welcome": {
+      "title": "Ti diamo il benvenuto in Pausetta",
+      "body": "Un compagno discreto per chi passa la giornata davanti a uno schermo. Ogni tanto ti ricorda di prenderti cura di occhi, postura, movimento e idratazione, poi si fa da parte."
+    },
+    "eye": {
+      "body": "Ogni 20 minuti, guarda per 20 secondi qualcosa a circa 6 metri. Davanti a uno schermo si battono meno le palpebre: gli occhi si seccano e i muscoli della messa a fuoco si affaticano.",
+      "note": "La ricerca non ha stabilito i numeri esatti, ma l'abitudine non costa nulla e vale la pena mantenerla."
+    },
+    "posture": {
+      "body": "Più a lungo resti in una posizione, più collo e spalle si caricano. È un invito a notare come stai e sistemarti: orecchie sopra le spalle, schermo appena sotto gli occhi. Funziona meglio che cercare di tenere una postura perfetta tutto il giorno.",
+      "note": "Nessuno studio indica l'intervallo giusto. Funziona meglio insieme alle pause movimento."
+    },
+    "movement": {
+      "body": "Alzarsi ogni 30-60 minuti, anche solo per un paio di minuti, è associato a un minor rischio cardiometabolico e a meno disturbi muscoloscheletrici. Gli studi non rilevano costi misurabili su quanto riesci a fare.",
+      "note": "L'abitudine meglio supportata di questa app, sia negli studi di coorte sia nelle prove sul lavoro."
+    },
+    "hydration": {
+      "body": "Durante un lungo lavoro concentrato è facile scivolare in una lieve disidratazione. Incide in modo misurabile su umore e concentrazione, anche quando non emerge nei test di precisione.",
+      "note": "Le prove giustificano bene un bicchiere d'acqua regolare, senza esagerarne i benefici."
+    }
+  },
+  "about": {
+    "purpose": "Promemoria discreti per prenderti cura di occhi, postura, movimento e idratazione mentre lavori.",
+    "version": "Versione",
+    "license": "Licenza",
+    "source": "Codice sorgente",
+    "privacy": "Nessun account, nessuna telemetria, nessuna rete. Tutto resta sul tuo computer.",
+    "medical": "Gli intervalli sono valori predefiniti ragionevoli basati sulla ricerca disponibile, non consigli medici."
+  }
+}

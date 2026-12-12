@@ -3,8 +3,12 @@ use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
 use crate::commands::AppSettingsService;
-use crate::settings::model::PauseKind;
+use crate::language;
+use crate::settings::model::{LanguagePreference, PauseKind};
 use crate::settings_window;
+use crate::texts::texts;
+
+const TRAY_ID: &str = "main";
 
 const SETTINGS_ID: &str = "settings";
 const ABOUT_ID: &str = "about";
@@ -18,9 +22,9 @@ const QUIT_ID: &str = "quit";
 /// src/App.vue; change both together.
 pub const SETTINGS_CHANGED_EVENT: &str = "settings-changed";
 
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let menu = build_menu(app)?;
-    let mut builder = TrayIconBuilder::with_id("main")
+pub fn create(app: &AppHandle, preference: LanguagePreference) -> tauri::Result<()> {
+    let menu = build_menu(app, preference)?;
+    let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
         .tooltip("Pausetta")
         .on_menu_event(handle_menu_event);
@@ -33,24 +37,39 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
-    let settings = MenuItem::with_id(app, SETTINGS_ID, "Settings", true, None::<&str>)?;
-    let about = MenuItem::with_id(app, ABOUT_ID, "About", true, None::<&str>)?;
+/// Swaps in a menu in the newly chosen language. The item ids stay, so clicks still work.
+pub fn set_language(app: &AppHandle, preference: LanguagePreference) -> tauri::Result<()> {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return Ok(());
+    };
+    tray.set_menu(Some(build_menu(app, preference)?))
+}
+
+fn build_menu(app: &AppHandle, preference: LanguagePreference) -> tauri::Result<Menu<Wry>> {
+    let texts = texts(preference, language::system());
+    let settings = MenuItem::with_id(app, SETTINGS_ID, &texts.settings, true, None::<&str>)?;
+    let about = MenuItem::with_id(app, ABOUT_ID, &texts.about, true, None::<&str>)?;
 
     // The three pause items stay enabled unconditionally: Resume with nothing paused is a
     // harmless no-op, and greying them out would mean tracking menu state across every change.
-    let pause_one_hour =
-        MenuItem::with_id(app, PAUSE_ONE_HOUR_ID, "Pause 1 hour", true, None::<&str>)?;
-    let pause_today = MenuItem::with_id(app, PAUSE_TODAY_ID, "Pause today", true, None::<&str>)?;
-    let resume = MenuItem::with_id(app, RESUME_ID, "Resume", true, None::<&str>)?;
+    let pause_one_hour = MenuItem::with_id(
+        app,
+        PAUSE_ONE_HOUR_ID,
+        &texts.pause_one_hour,
+        true,
+        None::<&str>,
+    )?;
+    let pause_today =
+        MenuItem::with_id(app, PAUSE_TODAY_ID, &texts.pause_today, true, None::<&str>)?;
+    let resume = MenuItem::with_id(app, RESUME_ID, &texts.resume, true, None::<&str>)?;
     let pause = Submenu::with_items(
         app,
-        "Pause",
+        &texts.pause,
         true,
         &[&pause_one_hour, &pause_today, &resume],
     )?;
 
-    let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, QUIT_ID, &texts.quit, true, None::<&str>)?;
 
     Menu::with_items(
         app,

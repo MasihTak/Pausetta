@@ -269,11 +269,11 @@ mod tests {
 
         assert!(matches!(
             service.update(invalid_interval, &FakeLoginItem::default()),
-            Err(SettingsError::Validation(_))
+            Err(SettingsError::Validation(..))
         ));
         assert!(matches!(
             service.update(invalid_time, &FakeLoginItem::default()),
-            Err(SettingsError::Validation(_))
+            Err(SettingsError::Validation(..))
         ));
         assert_eq!(service.get(), Settings::default());
     }

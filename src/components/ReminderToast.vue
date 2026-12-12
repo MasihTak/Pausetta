@@ -1,13 +1,16 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import AppMark from "./AppMark.vue";
 import CategoryIcon from "./CategoryIcon.vue";
 import UiIcon from "./UiIcon.vue";
 import { CATEGORY_BY_KEY, SNOOZE_MINUTES } from "../constants/categories.js";
+import { currentLanguage, t, useDocumentLanguage } from "../i18n.js";
 import { useSettingsStore } from "../stores/settings.js";
 
 const store = useSettingsStore();
+useDocumentLanguage();
 // A toast shows one reminder for its whole life: Rust opens a new window for the next one.
 const categoryKey = window.__PAUSETTA_REMINDER_CATEGORY__;
 // Set by Rust in reminder_window.rs, from the same platform check that positions the window.
@@ -27,6 +30,7 @@ let dismissTimer;
 let dismissDeadline;
 // Only meaningful between a pause (mouseenter) and the resume (mouseleave) that reads it.
 let remainingMs;
+let listeningForChanges;
 
 function startDismissTimer(durationMs) {
   clearTimeout(dismissTimer);
@@ -53,8 +57,20 @@ function reportCardBounds() {
   );
 }
 
-onMounted(() => {
+function loadSettings() {
   store.load().catch((error) => console.error("[pausetta] could not load settings", error));
+}
+
+// A translated card can be a line taller, and Rust needs its new bounds for clicks.
+watch(currentLanguage, reportCardBounds, { flush: "post" });
+
+onMounted(() => {
+  loadSettings();
+  // The language can be changed while the toast is up. The name is defined in tray.rs.
+  listeningForChanges = listen("settings-changed", loadSettings).catch((error) => {
+    console.error("[pausetta] could not listen for settings changes", error);
+    return () => {};
+  });
   // An unattended reminder closes itself rather than waiting on the desk all afternoon.
   startDismissTimer(autoDismissMs);
   // Again once the entrance animation ends: it moves the card, and Rust keeps the last report.
@@ -63,6 +79,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   clearTimeout(dismissTimer);
+  listeningForChanges.then((stopListening) => stopListening());
 });
 
 function dismiss() {
@@ -101,12 +118,12 @@ function snooze() {
           <span
             v-if="intervalMinutes"
             class="toast__chip"
-          >Every {{ intervalMinutes }} min</span>
+          >{{ t("toast.every", { minutes: intervalMinutes }) }}</span>
           <span class="toast__spacer" />
           <button
             type="button"
             class="toast__close"
-            aria-label="Close reminder"
+            :aria-label="t('toast.close')"
             @click="dismiss"
           >
             <UiIcon
@@ -153,7 +170,7 @@ function snooze() {
                 class="toast__ghost"
                 @click="snooze"
               >
-                Snooze {{ SNOOZE_MINUTES }} min
+                {{ t("toast.snooze", { minutes: SNOOZE_MINUTES }) }}
               </button>
             </div>
           </div>

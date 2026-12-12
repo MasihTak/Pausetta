@@ -4,7 +4,8 @@ use tauri::{
     AppHandle, Emitter, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::window_script::{initialization_script, options_global};
+use crate::commands::AppSettingsService;
+use crate::window_script::{initialization_script, language_global, options_global};
 
 pub const SETTINGS_WINDOW_LABEL: &str = "settings";
 // The frontend listens for this by name in src/App.vue; change both together.
@@ -45,8 +46,17 @@ fn show_screen(app: &AppHandle, screen: Screen) -> tauri::Result<()> {
         return app.emit_to(SETTINGS_WINDOW_LABEL, SHOW_SCREEN_EVENT, screen);
     }
 
-    let initialization_script =
-        initialization_script(&[("__PAUSETTA_SCREEN__", json!(screen)), options_global()]);
+    // Not `state`: a second launch can get here after a start that failed before the settings
+    // existed.
+    let preference = app
+        .try_state::<AppSettingsService>()
+        .map(|service| service.get().language)
+        .unwrap_or_default();
+    let initialization_script = initialization_script(&[
+        ("__PAUSETTA_SCREEN__", json!(screen)),
+        options_global(),
+        language_global(preference),
+    ]);
     let window = WebviewWindowBuilder::new(
         app,
         SETTINGS_WINDOW_LABEL,

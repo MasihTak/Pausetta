@@ -1,5 +1,6 @@
 <script setup>
 import { EYE_COUNTDOWN_SECONDS } from "../../constants/eye.js";
+import { t } from "../../i18n.js";
 </script>
 
 <template>
@@ -27,7 +28,9 @@ import { EYE_COUNTDOWN_SECONDS } from "../../constants/eye.js";
         class="cue-ring__progress"
       />
     </svg>
-    <span class="cue-ring__label">{{ EYE_COUNTDOWN_SECONDS }}s</span>
+    <span class="cue-ring__label">
+      {{ t("toast.seconds", { seconds: EYE_COUNTDOWN_SECONDS }) }}
+    </span>
   </div>
 </template>
 

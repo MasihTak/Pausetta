@@ -1,7 +1,7 @@
 use chrono::{DateTime, NaiveTime, ParseError, Timelike, Utc};
 use serde::{Deserialize, Serialize};
 
-use super::error::SettingsError;
+use super::error::{InvalidSetting, SettingsError};
 
 pub const INTERVAL_OPTIONS_MINUTES: [u32; 5] = [15, 20, 30, 45, 60];
 pub const IDLE_OPTIONS_MINUTES: [u32; 5] = [3, 5, 10, 15, 30];
@@ -171,6 +171,38 @@ pub struct PauseState {
     pub until: DateTime<Utc>,
 }
 
+/// The saved language choice. `System` follows the system's display language.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LanguagePreference {
+    #[default]
+    System,
+    En,
+    It,
+}
+
+impl LanguagePreference {
+    pub const ALL: [LanguagePreference; 3] = [
+        LanguagePreference::System,
+        LanguagePreference::En,
+        LanguagePreference::It,
+    ];
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            LanguagePreference::System => "system",
+            LanguagePreference::En => "en",
+            LanguagePreference::It => "it",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        LanguagePreference::ALL
+            .into_iter()
+            .find(|preference| preference.as_str() == key)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
@@ -182,6 +214,7 @@ pub struct Settings {
     pub pause: Option<PauseState>,
     /// False until the user finishes (or skips) the first-run walkthrough.
     pub onboarding_completed: bool,
+    pub language: LanguagePreference,
 }
 
 impl Default for Settings {
@@ -197,6 +230,7 @@ impl Default for Settings {
             sound_enabled: false,
             pause: None,
             onboarding_completed: false,
+            language: LanguagePreference::default(),
         }
     }
 }
@@ -206,25 +240,32 @@ impl Settings {
         for key in CategoryKey::ALL {
             let interval_minutes = self.categories.get(key).interval_minutes;
             if !INTERVAL_OPTIONS_MINUTES.contains(&interval_minutes) {
-                return Err(SettingsError::Validation(format!(
-                    "{} interval must be one of {INTERVAL_OPTIONS_MINUTES:?} minutes",
-                    key.as_str()
-                )));
+                return Err(SettingsError::Validation(
+                    InvalidSetting::Interval,
+                    format!(
+                        "{} interval must be one of {INTERVAL_OPTIONS_MINUTES:?} minutes",
+                        key.as_str()
+                    ),
+                ));
             }
         }
 
         if !IDLE_OPTIONS_MINUTES.contains(&self.idle_pause.minutes) {
-            return Err(SettingsError::Validation(format!(
-                "idle pause must be one of {IDLE_OPTIONS_MINUTES:?} minutes"
-            )));
+            return Err(SettingsError::Validation(
+                InvalidSetting::IdleTime,
+                format!("idle pause must be one of {IDLE_OPTIONS_MINUTES:?} minutes"),
+            ));
         }
 
         for time in [self.quiet_hours.start, self.quiet_hours.end] {
             if !is_half_hour(time) {
-                return Err(SettingsError::Validation(format!(
-                    "quiet hours time '{}' must be on a half hour",
-                    format_time_of_day(&time)
-                )));
+                return Err(SettingsError::Validation(
+                    InvalidSetting::QuietHours,
+                    format!(
+                        "quiet hours time '{}' must be on a half hour",
+                        format_time_of_day(&time)
+                    ),
+                ));
             }
         }
 
@@ -265,7 +306,7 @@ mod tests {
 
         assert!(matches!(
             settings.validate(),
-            Err(SettingsError::Validation(_))
+            Err(SettingsError::Validation(..))
         ));
     }
 

@@ -6,7 +6,8 @@ import { invoke } from "@tauri-apps/api/core";
 // every change is sent to Rust, and Rust's response replaces the local copy.
 export const useSettingsStore = defineStore("settings", () => {
   const settings = ref(null);
-  // Rust's reason for the last rejected change; without it the setting just snaps back.
+  // Why the last change was rejected; without it the setting just snaps back. Kept as it
+  // arrived, so SaveErrorBanner can word it in whichever language is shown.
   const saveError = ref("");
 
   async function load() {
@@ -19,7 +20,7 @@ export const useSettingsStore = defineStore("settings", () => {
       saveError.value = "";
     } catch (error) {
       console.error(`[pausetta] ${command} failed`, error);
-      saveError.value = String(error);
+      saveError.value = error;
       try {
         await load();
       } catch (reloadError) {

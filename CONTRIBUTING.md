@@ -49,6 +49,8 @@ docs: update installation guide
 **Frontend:** ESLint enforces style automatically via `pnpm lint:fix`.
 **Rust:** Run `cargo fmt` before committing.
 
+**Text shown to users** goes in both `en.json` and `it.json` in `src/locales/`, never in the code.
+
 The reminder scheduler lives in Rust, not the Vue frontend — `setInterval`-style JS timers
 drift, get throttled when the webview is hidden, and break across system sleep. Keep timing
 logic in `src-tauri/`, not `src/`.

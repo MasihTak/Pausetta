@@ -1,7 +1,8 @@
 use serde_json::{json, Value};
 
+use crate::language;
 use crate::scheduler::service::SNOOZE_MINUTES;
-use crate::settings::model::{IDLE_OPTIONS_MINUTES, INTERVAL_OPTIONS_MINUTES};
+use crate::settings::model::{LanguagePreference, IDLE_OPTIONS_MINUTES, INTERVAL_OPTIONS_MINUTES};
 
 /// A script that sets each name as a `window` global before the page runs. Values go through
 /// JSON so a quote or backslash in one can never end the literal and run as script.
@@ -25,6 +26,14 @@ pub fn options_global() -> (&'static str, Value) {
     )
 }
 
+/// What a window needs to pick its language before the settings have loaded.
+pub fn language_global(preference: LanguagePreference) -> (&'static str, Value) {
+    (
+        "__PAUSETTA_LANGUAGE__",
+        json!({ "system": language::system(), "preference": preference }),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -41,6 +50,15 @@ mod tests {
         let script = initialization_script(&[("A", json!("x")), ("B", json!(2))]);
 
         assert_eq!(script, r#"window.A = "x"; window.B = 2;"#);
+    }
+
+    #[test]
+    fn the_language_global_uses_the_names_the_frontend_reads() {
+        let (name, language) = language_global(LanguagePreference::It);
+
+        assert_eq!(name, "__PAUSETTA_LANGUAGE__");
+        assert_eq!(language["preference"], json!("it"));
+        assert_eq!(language["system"], json!(language::system()));
     }
 
     #[test]

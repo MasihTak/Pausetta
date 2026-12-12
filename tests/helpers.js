@@ -17,6 +17,7 @@ export function makeSettings(overrides = {}) {
     soundEnabled: false,
     pause: null,
     onboardingCompleted: true,
+    language: "system",
     ...overrides,
   };
 }

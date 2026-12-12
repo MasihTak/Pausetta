@@ -163,6 +163,7 @@ Intervals are picked from 15 / 20 / 30 / 45 / 60 minutes.
 - **Optional sound.** Off by default, and it plays your configured system notification sound
   rather than some asset of ours.
 - **Light and dark mode**, following the OS.
+- **English and Italian**, following your system language or your choice.
 - **Tray only.** No window at launch, no dock or taskbar icon.
 
 ## The research behind the defaults
@@ -262,6 +263,8 @@ It's one compact Settings panel, opened from the tray:
 - Idle auto-pause threshold (3 / 5 / 10 / 15 / 30 minutes)
 - Launch on login
 - Notification sound
+- Language: System, English or Italiano. System shows Italian on an Italian system and English
+  on any other.
 
 Settings are stored in a SQLite database in your OS application-data directory:
 `%APPDATA%\com.masihtak.pausetta` on Windows, `~/Library/Application
