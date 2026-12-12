@@ -24,8 +24,8 @@ const LANGUAGE_OPTIONS = [
       return t("settings.language.system");
     },
   },
-  { value: "en", label: "English" },
-  { value: "it", label: "Italiano" },
+  { value: "en", label: "English", lang: "en" },
+  { value: "it", label: "Italiano", lang: "it" },
 ];
 </script>
 

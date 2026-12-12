@@ -24,6 +24,7 @@ defineProps({
         v-for="option in options"
         :key="option.value"
         :value="option.value"
+        :lang="option.lang"
       >
         {{ option.label }}
       </option>

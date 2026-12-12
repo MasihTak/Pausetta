@@ -218,6 +218,13 @@ describe("the language shown", () => {
     expect(document.documentElement.lang).toBe("it");
   });
 
+  it("marks each language's own name as that language", async () => {
+    const app = await mountAttached(App);
+    const options = app.findAll('select[aria-label*="Language"] option');
+
+    expect(options.map((option) => option.attributes("lang"))).toEqual([undefined, "en", "it"]);
+  });
+
   it("changes on a reminder already on screen, which reports its new size", async () => {
     let announceChange;
     const stopListening = vi.fn();
