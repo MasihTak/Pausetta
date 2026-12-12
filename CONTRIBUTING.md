@@ -40,7 +40,7 @@ docs: update installation guide
 ## Pull Requests
 
 - One feature or fix per PR.
-- Target the `main` branch.
+- Target the `develop` branch. `main` is for releases only.
 - Fill in the PR template.
 - Pass lint: `pnpm lint` and Rust checks: `cargo clippy && cargo fmt --check`
 
