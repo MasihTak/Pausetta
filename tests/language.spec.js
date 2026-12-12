@@ -40,6 +40,8 @@ afterEach(() => {
   window.__PAUSETTA_LANGUAGE__ = { system: "en", preference: "system" };
   delete window.__PAUSETTA_SCREEN__;
   delete window.__PAUSETTA_REMINDER_CATEGORY__;
+  // jsdom keeps the page between tests, so one test's lang would pass the next one's check.
+  document.documentElement.lang = "";
 });
 
 async function mountAttached(component) {

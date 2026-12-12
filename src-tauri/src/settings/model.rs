@@ -311,6 +311,31 @@ mod tests {
     }
 
     #[test]
+    fn each_rejection_names_the_rule_it_broke() {
+        let rule_broken_by = |change: fn(&mut Settings)| {
+            let mut settings = Settings::default();
+            change(&mut settings);
+            match settings.validate() {
+                Err(SettingsError::Validation(rule, _)) => rule,
+                other => panic!("expected a rejected setting, got {other:?}"),
+            }
+        };
+
+        assert!(matches!(
+            rule_broken_by(|settings| settings.categories.eye.interval_minutes = 7),
+            InvalidSetting::Interval
+        ));
+        assert!(matches!(
+            rule_broken_by(|settings| settings.idle_pause.minutes = 7),
+            InvalidSetting::IdleTime
+        ));
+        assert!(matches!(
+            rule_broken_by(|settings| settings.quiet_hours.end = time_of_day(8, 15)),
+            InvalidSetting::QuietHours
+        ));
+    }
+
+    #[test]
     fn every_pause_kind_round_trips_through_its_key() {
         for kind in PauseKind::ALL {
             assert_eq!(PauseKind::from_key(kind.as_str()), Some(kind));
